@@ -1,8 +1,10 @@
-package com.test_modul4.controller;
+package com.test_modul4.repository;
 
-import org.jspecify.annotations.Nullable;
+import com.test_modul4.entity.Type;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-public class ITypeRepository {
-    public @Nullable Object findAll() {
-    }
+@Repository
+public interface ITypeRepository extends JpaRepository<Type, Integer> {
+    // JpaRepository đã cung cấp sẵn findAll(), save(), delete()...
 }

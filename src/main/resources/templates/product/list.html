@@ -1,10 +1,103 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <title>Quản lý sản phẩm</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .table thead { background-color: #007bff; color: white; }
+        .search-box { background: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; margin-bottom: 20px; }
+    </style>
 </head>
 <body>
-$END$
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Quản lý sản phẩm</h3>
+        <a th:href="@{/product/create}" class="btn btn-dark btn-sm">Thêm Sản Phẩm</a>
+    </div>
+
+    <div class="search-box">
+        <form th:action="@{/product}" method="get" class="row g-3">
+            <div class="col-md-3">
+                <input type="text" name="name" th:value="${name}" class="form-control" placeholder="Tên sản phẩm">
+            </div>
+            <div class="col-md-3">
+                <input type="number" name="price" th:value="${price}" class="form-control" placeholder="Giá bắt đầu">
+            </div>
+            <div class="col-md-3">
+                <select name="typeId" class="form-select">
+                    <option value="">-- Loại sản phẩm --</option>
+                    <option th:each="t : ${types}" th:value="${t.id}" th:text="${t.name}" th:selected="${t.id == typeId}"></option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Tìm kiếm</button>
+            </div>
+        </form>
+    </div>
+
+    <form id="mainForm" th:action="@{/product/delete}" method="post">
+        <table class="table table-bordered table-hover">
+            <thead>
+            <tr>
+                <th>STT</th>
+                <th>Chọn</th>
+                <th>Tên Sản Phẩm</th>
+                <th>Giá</th>
+                <th>Loại</th>
+                <th>Tình trạng</th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p, status : ${productList}">
+                <td th:text="${status.count + (productList.number * productList.size)}"></td>
+                <td><input type="checkbox" name="selectedIds" th:value="${p.id}" class="item-check"></td>
+                <td th:text="${p.name}"></td>
+                <td th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')}"></td>
+                <td th:text="${p.id_loai_sp != null ? p.id_loai_sp.name : ''}"></td>
+                <td th:text="${p.status}"></td>
+                <td>
+                    <a href="#" class="btn btn-sm btn-outline-primary">Sửa</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="mt-3 d-flex justify-content-between">
+            <button type="button" class="btn btn-danger" onclick="handleDelete()">Xóa các mục đã chọn</button>
+
+            <nav th:if="${productList.totalPages > 1}">
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${!productList.hasPrevious()} ? 'disabled'">
+                        <a class="page-link" th:href="@{/product(page=${productList.number - 1}, name=${name}, price=${price}, typeId=${typeId})}">Trước</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, productList.totalPages - 1)}" th:classappend="${i == productList.number} ? 'active'">
+                        <a class="page-link" th:href="@{/product(page=${i}, name=${name}, price=${price}, typeId=${typeId})}" th:text="${i + 1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${!productList.hasNext()} ? 'disabled'">
+                        <a class="page-link" th:href="@{/product(page=${productList.number + 1}, name=${name}, price=${price}, typeId=${typeId})}">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </form>
+</div>
+
+<script>
+    function handleDelete() {
+        const checkedCount = document.querySelectorAll('.item-check:checked').length;
+        if (checkedCount === 0) {
+            alert("Vui lòng chọn sản phẩm cần xóa!");
+            return;
+        }
+
+        // Hiện popup xác nhận theo đúng Yêu cầu 2
+        if (confirm("Bạn có muốn xóa tất cả sản phẩm đã chọn?")) {
+            document.getElementById('mainForm').submit();
+        }
+    }
+</script>
 </body>
 </html>
